@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1622">
+<title>雨天プラン｜山梨 8/8-8/9 男5人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1622;
+    --slate:#13263A;
+    --line:#22405C;
+    --paper:#E9F1F7;
+    --mist:#8CA6BD;
+    --rain:#58B4F0;
+    --heavy:#3C86E0;
+    --steam:#F0A868;
+    --amber:#FFC94D;
+    --pad:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
+    font-size:15px;line-height:1.75;
+    padding-bottom:64px;
+    overflow-x:hidden;
+  }
+  /* --- ambient rain --- */
+  .rain{
+    position:fixed;inset:-20% -10%;z-index:0;pointer-events:none;opacity:.16;
+    background:repeating-linear-gradient(74deg,
+      transparent 0 12px,
+      rgba(140,200,255,.85) 12px 13px,
+      transparent 13px 42px);
+    animation:fall 1.1s linear infinite;
+  }
+  @keyframes fall{to{transform:translate3d(-70px,240px,0)}}
+  @media (prefers-reduced-motion:reduce){.rain{animation:none;opacity:.08}}
+
+  .wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:0 var(--pad)}
+
+  /* --- 発車案内板 --- */
+  .board{
+    margin:14px 0 0;border:1px solid var(--line);border-radius:10px;
+    background:#060D15;padding:14px 16px 16px;
+    box-shadow:inset 0 0 40px rgba(88,180,240,.07);
+  }
+  .board .row{
+    font-family:"DotGothic16",monospace;color:var(--amber);
+    font-size:12px;letter-spacing:.14em;display:flex;justify-content:space-between;
+  }
+  .board h1{
+    font-size:30px;line-height:1.2;margin:8px 0 6px;font-weight:900;letter-spacing:-.01em;
+  }
+  .board h1 small{display:block;font-size:13px;font-weight:500;color:var(--mist);letter-spacing:.06em;margin-top:6px}
+  .board .dest{
+    font-family:"DotGothic16",monospace;color:var(--rain);font-size:13px;letter-spacing:.1em;
+    border-top:1px dashed var(--line);padding-top:10px;margin-top:10px;
+  }
+
+  /* --- 雨足スイッチ --- */
+  .gauge{margin:22px 0 4px}
+  .gauge .lbl{font-size:11px;letter-spacing:.22em;color:var(--mist);font-family:"DotGothic16",monospace}
+  .switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .switch button{
+    appearance:none;border:1px solid var(--line);background:var(--slate);color:var(--mist);
+    border-radius:9px;padding:12px 8px;font-family:inherit;font-size:14px;font-weight:700;
+    cursor:pointer;transition:.18s;text-align:left;line-height:1.35;
+  }
+  .switch button span{display:block;font-size:10.5px;font-weight:400;letter-spacing:.06em;opacity:.8;margin-top:2px}
+  .switch button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .switch button[aria-pressed="true"]{color:var(--ink);border-color:transparent}
+  #mLight[aria-pressed="true"]{background:var(--rain)}
+  #mHeavy[aria-pressed="true"]{background:var(--heavy);color:#fff}
+  .verdict{
+    margin-top:10px;padding:11px 13px;border-radius:9px;font-size:13px;
+    background:rgba(88,180,240,.1);border-left:3px solid var(--rain);
+  }
+  body.heavy .verdict{background:rgba(60,134,224,.14);border-left-color:var(--heavy)}
+
+  /* --- tabs --- */
+  nav.tabs{
+    position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:24px -18px 0;
+    padding:10px 18px;background:rgba(11,22,34,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    flex:1;appearance:none;background:none;border:none;color:var(--mist);
+    font-family:inherit;font-size:13px;font-weight:700;padding:8px 2px 9px;cursor:pointer;
+    border-bottom:2px solid transparent;transition:.15s;
+  }
+  nav.tabs button[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--amber)}
+  nav.tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;border-radius:4px}
+
+  section[hidden]{display:none}
+  h2.day{
+    font-size:13px;letter-spacing:.2em;color:var(--mist);font-family:"DotGothic16",monospace;
+    margin:26px 0 2px;
+  }
+  h2.day b{color:var(--paper);font-size:16px;letter-spacing:.05em}
+
+  /* --- timeline --- */
+  ol.line{list-style:none;margin:14px 0 0;padding:0 0 0 62px;position:relative}
+  ol.line::before{
+    content:"";position:absolute;left:52px;top:6px;bottom:26px;width:2px;
+    background:linear-gradient(180deg,var(--rain),rgba(88,180,240,.15));
+  }
+  ol.line li{position:relative;margin-bottom:16px}
+  ol.line li::before{
+    content:attr(data-time);position:absolute;left:-62px;top:12px;width:44px;text-align:right;
+    font-family:"DotGothic16",monospace;font-size:13px;color:var(--amber);letter-spacing:.02em;
+  }
+  ol.line li::after{
+    content:"";position:absolute;left:-11px;top:17px;width:9px;height:9px;border-radius:50%;
+    background:var(--ink);border:2px solid var(--rain);
+  }
+  li.stop-food::after{border-color:var(--steam)}
+  li.stop-bath::after{border-color:var(--steam)}
+  li.stop-move::after{border-color:var(--mist);width:7px;height:7px;top:18px;left:-10px}
+
+  .card{
+    background:var(--slate);border:1px solid var(--line);border-radius:11px;padding:13px 14px;
+  }
+  .card h3{margin:0;font-size:16.5px;font-weight:700;line-height:1.4}
+  .tag{
+    display:inline-block;font-size:10.5px;font-family:"DotGothic16",monospace;letter-spacing:.1em;
+    padding:2px 7px;border-radius:4px;margin:7px 6px 0 0;vertical-align:middle;
+    background:rgba(88,180,240,.16);color:var(--rain);
+  }
+  .tag.warm{background:rgba(240,168,104,.16);color:var(--steam)}
+  .tag.dim{background:rgba(140,166,189,.14);color:var(--mist)}
+  .card p{margin:9px 0 0;font-size:13.5px;color:#C7D8E6;line-height:1.72}
+  .card .alert{color:var(--amber);font-size:12.5px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+  .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:7px}
+  .links a{
+    font-size:12px;text-decoration:none;color:var(--paper);
+    border:1px solid var(--line);border-radius:20px;padding:5px 12px;
+    background:rgba(255,255,255,.03);
+  }
+  .links a:active{background:rgba(255,255,255,.1)}
+
+  /* --- bench / notes --- */
+  .pool{display:grid;gap:9px;margin-top:14px}
+  .pool .card h3{font-size:15px}
+  ul.check{list-style:none;padding:0;margin:14px 0 0}
+  ul.check li{
+    background:var(--slate);border:1px solid var(--line);border-radius:9px;
+    padding:11px 13px;margin-bottom:8px;font-size:13.5px;line-height:1.7;
+  }
+  ul.check li b{color:var(--amber);font-weight:700}
+  .caution{
+    margin-top:14px;border:1px solid rgba(255,201,77,.35);background:rgba(255,201,77,.07);
+    border-radius:10px;padding:13px 14px;font-size:13px;line-height:1.75;
+  }
+  .caution b{color:var(--amber)}
+  footer{
+    margin:36px 0 10px;font-size:11.5px;color:var(--mist);line-height:1.8;
+    border-top:1px solid var(--line);padding-top:14px;
+  }
+</style>
+</head>
+<body class="light">
+<div class="rain" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="board">
+    <div class="row"><span>8/8 SAT &gt; 8/9 SUN</span><span>5 MEN / 1 NIGHT</span></div>
+    <h1>雨でも山梨<small>富士急がダメでも、まだ丸2日ある</small></h1>
+    <div class="dest">▶ 拠点：富士吉田・富士山駅 徒歩3分</div>
+  </header>
+
+  <div class="gauge">
+    <div class="lbl">当日の雨足を選ぶ</div>
+    <div class="switch">
+      <button id="mLight" aria-pressed="true">小雨・降ったりやんだり<span>傘なしで歩ける</span></button>
+      <button id="mHeavy" aria-pressed="false">本降り・一日中雨<span>屋外は無理</span></button>
+    </div>
+    <p class="verdict" id="verdict"></p>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true"  data-t="d1">DAY 1</button>
+    <button role="tab" aria-selected="false" data-t="d2">DAY 2</button>
+    <button role="tab" aria-selected="false" data-t="alt">控え</button>
+    <button role="tab" aria-selected="false" data-t="memo">メモ</button>
+  </nav>
+
+  <section id="d1">
+    <h2 class="day">8/8（土）<b id="d1title"></b></h2>
+    <ol class="line" id="d1list"></ol>
+  </section>
+
+  <section id="d2" hidden>
+    <h2 class="day">8/9（日）<b>洞窟と、帰り道</b></h2>
+    <ol class="line" id="d2list"></ol>
+  </section>
+
+  <section id="alt" hidden>
+    <h2 class="day">控え<b>入れ替え自由</b></h2>
+    <div class="pool" id="altlist"></div>
+  </section>
+
+  <section id="memo" hidden>
+    <h2 class="day">メモ<b>先にやること</b></h2>
+
+    <div class="caution">
+      <b>出発前に必ず：宿への事前連絡</b><br>
+      旅館業法の関係で、下記を送らないと入室情報（鍵の開け方）が届きません。5人分まとめて数日前までにホストへ。<br>
+      氏名／住所／年齢／電話番号／前泊地／身分証の写し／チェックイン予定時刻／交通手段
+    </div>
+
+    <ul class="check">
+      <li><b>宿の基本</b><br>チェックイン 15:00〜／チェックアウト 10:00前。定員7人・100㎡。ベッドはシングル3＋ダブル2で<b>5人ちょうど</b>。無料駐車スペースあり。</li>
+      <li><b>買い出し</b><br>スーパー（マルシゲストアー）徒歩1分、ファミマ徒歩7分。キッチン・冷蔵庫・電子レンジ・調理器具一式あり。夜は宅飲みで完結できる。</li>
+      <li><b>プロジェクター</b><br>popIn Aladdin搭載。Netflix・Prime Video・YouTubeは<b>自分のアカウントが必要</b>なので、誰かログイン係を決めておく。</li>
+      <li><b>持ち物（雨仕様）</b><br>撥水パーカー（傘より手が空く）／替え靴下2足／ジップロック（スマホ・財布）／タオル／<b>洞窟用の上着</b>／サウナハット／現金（小規模施設は現金のみあり）</li>
+      <li><b>アプリ</b><br>富士急ハイランド公式アプリ。運休・復旧の通知と待ち時間が見られるので、雨の日は特に有効。</li>
+      <li><b>判断のタイミング</b><br>朝イチの雨雲レーダーで決める。園内で降り出した場合、屋外の絶叫系から順に止まる。並んでいる途中でも列から出される場合がある。</li>
+    </ul>
+
+    <div class="caution">
+      <b>チケットの買い方</b><br>
+      本降りなら屋外コースターはほぼ動かない。フリーパスより<b>アトラクション単品券</b>のほうが安く済むことがある。入園前に空模様を見て決める。
+    </div>
+  </section>
+
+  <footer>
+    営業時間・料金・運休情報は当日に各公式サイトで確認してください。移動時間は車前提のおおよその目安です（電車の場合は富士急行線＋周遊バス）。
+  </footer>
+</div>
+
+<script>
+(function(){
+  var M = function(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); };
+
+  var D1_LIGHT = {
+    title:"富士急を屋内から攻める",
+    stops:[
+      {t:"09:30", k:"move", n:"富士吉田着", tags:["移動"],
+       d:"車なら富士急ハイランド第1駐車場。電車なら富士急行線「富士急ハイランド駅」が park 直結。", map:"富士急ハイランド 駐車場"},
+      {t:"10:00", k:"in", n:"富士急ハイランド", tags:["屋内中心","4〜5h"],
+       d:"雨天でも動く屋内組から潰す。絶望要塞 → 戦慄迷宮 → 富士飛行社 → ヱヴァンゲリヲン・ワールド → シャイニング・フラワー（観覧車）。公式が雨天利用可としているアトラクションは21種類あるので、意外と一日持つ。",
+       w:"屋外のコースター系は雨で運休しやすい。公式アプリの通知をONにしておくと復旧のタイミングを拾える。", map:"富士急ハイランド"},
+      {t:"13:00", k:"food", n:"園内で昼、または一度出る", tags:["食"],
+       d:"雨で空いていれば園内で。混んでいるなら車で5分の道の駅 富士吉田へ抜けて、吉田のうどん＋ふじやまビール。", map:"道の駅 富士吉田"},
+      {t:"16:30", k:"bath", n:"ふじやま温泉", tags:["風呂","2h"],
+       d:"富士急のすぐ隣。日本最大級の純木造浴室で、水風呂は富士山の地下水（15℃前後）。毎時00分と30分にオートロウリュ。無料休憩所に漫画あり、マッサージも受けられる。富士急利用者向けの割引あり。",
+       map:"ふじやま温泉 富士吉田"},
+      {t:"18:30", k:"food", n:"サ飯", tags:["食"],
+       d:"施設内の食堂で豚キムチほうとう・信玄鶏のから揚げ・ふじやまビール。外に出るなら吉田のうどんの店を探す（夜営業は少ないので要確認）。", map:"吉田のうどん 富士吉田"},
+      {t:"20:00", k:"in", n:"宿イン＋買い出し", tags:["宿"],
+       d:"スーパー徒歩1分で酒とつまみを補充。8人用のダイニングテーブルがあるので5人なら余裕。", map:"富士山駅"},
+      {t:"21:00", k:"in", n:"プロジェクターナイト", tags:["宿"],
+       d:"popIn Aladdinで大画面。雨音を聞きながらの宅飲みが、実は今回の本命かもしれない。"}
+    ]
+  };
+
+  var D1_HEAVY = {
+    title:"富士急は捨てて、屋内をハシゴ",
+    stops:[
+      {t:"09:30", k:"move", n:"富士吉田着", tags:["移動"],
+       d:"本降り確定なら朝の時点で切り替え。入園料を払ってから止まるのがいちばんもったいない。", map:"富士山駅"},
+      {t:"10:30", k:"in", n:"道の駅 富士吉田", tags:["屋内","2h"],
+       d:"物産館・軽食コーナー・富士山レーダードーム館・モンベル・地ビールレストラン「ふじやまビール」が一か所に固まった複合施設。濡れずに半日つぶせる。昼はここで吉田のうどん。", map:"道の駅 富士吉田"},
+      {t:"13:00", k:"in", n:"ふじさんミュージアム", tags:["屋内","1h"],
+       d:"1/2,000スケールの富士山の大型模型にプロジェクションマッピングを投影する展示。タッチパネル映像もあり、富士山信仰と富士吉田の歴史が一気に入る。", map:"ふじさんミュージアム 富士吉田"},
+      {t:"14:30", k:"in", n:"富士山世界遺産センター", tags:["屋内","入館無料"],
+       d:"和紙の富士山モニュメント「富嶽三六〇」に映像を映す胎内ビジョン、約8分の映像を流す遥拝所。北館・南館とも入館無料なので、財布に優しい雨宿り。", map:"山梨県立富士山世界遺産センター"},
+      {t:"16:00", k:"bath", n:"ふじやま温泉 ロングコース", tags:["風呂","3h"],
+       d:"やることがないぶん、ここを長めに。純木造の浴室、15℃前後の地下水の水風呂、毎時00分・30分のオートロウリュ。休憩所で漫画を読んで、そのまま夕飯まで居座る。", map:"ふじやま温泉 富士吉田"},
+      {t:"19:00", k:"in", n:"宿イン＋買い出し", tags:["宿"],
+       d:"スーパー徒歩1分。キッチンがあるので、5人で鍋なり焼きそばなり作るのもあり。", map:"富士山駅"},
+      {t:"20:30", k:"in", n:"プロジェクターナイト", tags:["宿"],
+       d:"popIn Aladdinで大画面。ログイン用のアカウント係を決めておくこと。"}
+    ]
+  };
+
+  var D2 = [
+    {t:"08:00", k:"in", n:"起床・朝メシ", tags:["宿"],
+     d:"キッチンありなので簡単に。前夜にパンと卵だけ買っておくと楽。"},
+    {t:"10:00", k:"move", n:"チェックアウト", tags:["移動"],
+     d:"10:00前に退出。荷物は車に積んでそのまま出発。"},
+    {t:"10:40", k:"in", n:"富岳風穴・鳴沢氷穴", tags:["洞窟","雨関係なし"],
+     d:"溶岩洞窟なので天気は完全に無関係。夏でも内部は0〜3℃前後まで下がるので上着必須。2か所は近いのでハシゴできる。足元が濡れて滑るのでスニーカー推奨。",
+     w:"ヘルメット着用・かがんで進む区間あり。荷物は預けてから入るのが正解。", map:"鳴沢氷穴"},
+    {t:"12:00", k:"food", n:"ほうとう", tags:["食"],
+     d:"鳴沢〜河口湖エリアに店が集中。洞窟で冷えた体にちょうどいい。", map:"ほうとう 河口湖"},
+    {t:"13:30", k:"in", n:"河口湖 音楽と森の美術館", tags:["屋内","1.5h"],
+     d:"貴重なオルゴールと自動演奏楽器の屋内展示。定時開催のコンサートがあり、雨音に重なる音色は晴れの日には味わえない。館内レストランから濡れた庭を眺めるのも悪くない。",
+     map:"河口湖 音楽と森の美術館"},
+    {t:"15:30", k:"in", n:"山梨県立リニア見学センター", tags:["屋内","帰り道"],
+     d:"都留市。大月方面へ抜ける帰り道にあるので寄りやすい。運が良ければ走行試験の超高速通過が見られる。男5人だと確実に盛り上がる枠。",
+     map:"山梨県立リニア見学センター"},
+    {t:"17:00", k:"move", n:"解散", tags:["移動"],
+     d:"中央道 大月ICから、または富士急行線＋JR中央線で。日曜夕方の中央道上りは渋滞するので、早めに抜けるか、逆に温泉で時間を潰してから乗るか。"}
+  ];
+
+  var ALT = [
+    {n:"河口湖 猿まわし劇場", tags:["屋内劇場"], d:"655名収容の屋内劇場。天候に一切左右されない鉄板の雨宿り先。"},
+    {n:"山梨宝石博物館（河口湖）", tags:["屋内"], d:"かつて水晶の一大産地だった山梨ならでは。146カラットの大粒など、地味に見応えがある。"},
+    {n:"久保田一竹美術館", tags:["屋内"], d:"雨の日こそ美しいと言われる館。アプローチの苔と石畳が濡れると化ける。"},
+    {n:"フジヤマミュージアム", tags:["屋内"], d:"富士急ハイランド隣接。ふじやま温泉との共通割引が効く組み合わせ。"},
+    {n:"葭之池温泉", tags:["風呂"], d:"安政3年創業のレトロ銭湯。ふじやま温泉とは真逆の、静かで渋い方向。"},
+    {n:"紅富士の湯（山中湖）", tags:["風呂"], d:"炭酸泉や洞窟風呂など16種類の風呂。晴れれば富士山だが、雨でも風呂の種類数で押し切れる。"},
+    {n:"Q-STA（富士山駅直結）", tags:["屋内"], d:"宿から徒歩3分。4階にゲームセンター、無印良品や書店も。時間が余った時の逃げ場。"},
+    {n:"勝沼のワイナリー巡り", tags:["要ドライバー"], d:"甲府盆地側まで足を延ばすなら。飲む前提なので電車推奨、車ならドライバーを固定すること。"}
+  ];
+
+  function render(list, stops){
+    list.innerHTML = stops.map(function(s){
+      var tags = (s.tags||[]).map(function(t,i){
+        var c = (s.k==="food"||s.k==="bath") && i===0 ? "tag warm" : (s.k==="move" ? "tag dim" : "tag");
+        return '<span class="'+c+'">'+t+'</span>';
+      }).join("");
+      var warn = s.w ? '<p class="alert">▲ '+s.w+'</p>' : "";
+      var link = s.map ? '<div class="links"><a href="'+M(s.map)+'" target="_blank" rel="noopener">地図で開く</a></div>' : "";
+      return '<li class="stop-'+s.k+'" data-time="'+s.t+'"><div class="card">'+
+             '<h3>'+s.n+'</h3>'+tags+'<p>'+s.d+'</p>'+warn+link+'</div></li>';
+    }).join("");
+  }
+
+  function renderAlt(){
+    document.getElementById("altlist").innerHTML = ALT.map(function(a){
+      return '<div class="card"><h3>'+a.n+'</h3>'+
+             a.tags.map(function(t){return '<span class="tag dim">'+t+'</span>'}).join("")+
+             '<p>'+a.d+'</p></div>';
+    }).join("");
+  }
+
+  var VERDICT = {
+    light:"富士急は行ける。屋外コースターは止まりやすいが、雨天でも動く屋内アトラクションが21種類あり、しかも空いている。夕方に温泉へ逃げ込む前提で組む。",
+    heavy:"富士急は諦めて正解。入園してから止まると回収不能なので、朝の雨雲レーダーで潔く切り替える。屋内施設と温泉でむしろ疲れない一日になる。"
+  };
+
+  var mode = "light";
+  function setMode(m){
+    mode = m;
+    document.body.className = m;
+    document.getElementById("mLight").setAttribute("aria-pressed", m==="light");
+    document.getElementById("mHeavy").setAttribute("aria-pressed", m==="heavy");
+    var data = m==="light" ? D1_LIGHT : D1_HEAVY;
+    document.getElementById("d1title").textContent = data.title;
+    render(document.getElementById("d1list"), data.stops);
+    document.getElementById("verdict").textContent = VERDICT[m];
+  }
+
+  document.getElementById("mLight").onclick = function(){ setMode("light"); };
+  document.getElementById("mHeavy").onclick = function(){ setMode("heavy"); };
+
+  var tabs = document.querySelectorAll("nav.tabs button");
+  tabs.forEach(function(b){
+    b.onclick = function(){
+      tabs.forEach(function(x){ x.setAttribute("aria-selected", x===b); });
+      ["d1","d2","alt","memo"].forEach(function(id){
+        document.getElementById(id).hidden = (id !== b.dataset.t);
+      });
+      window.scrollTo({top:0, behavior:"smooth"});
+    };
+  });
+
+  setMode("light");
+  render(document.getElementById("d2list"), D2);
+  renderAlt();
+})();
+</script>
+</body>
+</html>
